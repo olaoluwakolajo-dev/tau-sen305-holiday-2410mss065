@@ -2,7 +2,7 @@
 
 A full-stack university blog platform built with Laravel 13, MySQL, and JWT authentication. Developed for the TAU-SEN 305 Advanced Web Application Development Holiday Practical Assignment.
 
-**GitHub Repository:**  
+**GitHub Repository:**
 https://github.com/olaoluwakolajo-dev/tau-sen305-holiday-2410mss065
 
 ## 1. Project Overview

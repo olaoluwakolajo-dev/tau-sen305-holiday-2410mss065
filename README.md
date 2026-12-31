@@ -1,58 +1,325 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TAU SEN 305 – Multi-User Blog Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A full-stack university blog platform built with Laravel 13, MySQL, and JWT authentication. Developed for the TAU-SEN 305 Advanced Web Application Development Holiday Practical Assignment.
 
-## About Laravel
+**GitHub Repository:**  
+https://github.com/olaoluwakolajo-dev/tau-sen305-holiday-2410mss065
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Project Overview
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+TAU Blog is a multi-user blogging platform that allows registered users to create, publish, edit, and delete articles, organise posts into categories, and participate in discussions through comments.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+The application provides both a browser-based interface and a RESTful API secured with JSON Web Token (JWT) authentication.
 
-## Learning Laravel
+## 2. Technologies Used
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.3
+- Laravel 13
+- MySQL
+- Laravel Eloquent ORM
+- Bootstrap 5
+- Blade Templates
+- JavaScript
+- RESTful API
+- JWT Authentication
+- `php-open-source-saver/jwt-auth`
+- Postman
+- Git and GitHub
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 3. Main Features
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### User Authentication
+- User registration and login.
+- Secure password hashing.
+- Session-based website authentication.
+- JWT-based API authentication.
+- Token refresh and logout.
 
-## Agentic Development
+### Blog Management
+- Create, read, update, and delete blog posts.
+- Publish posts or save them as drafts.
+- Assign posts to categories.
+- Search and filter published articles.
+- Paginated article listings.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Categories
+- Display available blog categories.
+- Organise articles by category.
+- Filter articles using category slugs.
+
+### Comments
+- Authenticated users can comment on published articles.
+- Users can delete their own comments.
+- Users cannot delete comments belonging to other users.
+
+### Access Control
+- Users can modify and delete only their own posts.
+- Protected API endpoints require valid JWT tokens.
+- Public endpoints remain accessible without authentication.
+
+## 4. Installation and Setup
+
+### Requirements
+
+- PHP 8.3 or later.
+- Composer.
+- MySQL.
+- Laragon or another compatible local development environment.
+- Postman for API testing.
+
+### Step 1: Clone the Repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/olaoluwakolajo-dev/tau-sen305-holiday-2410mss065.git
+cd tau-sen305-holiday-2410mss065
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Step 2: Install Dependencies
 
-## Contributing
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Step 3: Configure Environment
 
-## Code of Conduct
+Copy `.env.example` to `.env` and configure your database connection.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```env
+APP_NAME="TAU Blog"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
 
-## Security Vulnerabilities
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=tau_sen305_blog
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Use your own local MySQL credentials.
 
-## License
+### Step 4: Generate Application Key
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan key:generate
+```
+
+### Step 5: Create the Database
+
+Create a MySQL database named:
+
+```text
+tau_sen305_blog
+```
+
+### Step 6: Run Migrations
+
+```bash
+php artisan migrate
+```
+
+### Step 7: Seed Sample Campus Content
+
+```bash
+php artisan db:seed
+```
+
+The campus demonstration content can also be seeded using:
+
+```bash
+php artisan db:seed --class=CampusContentSeeder
+```
+
+### Step 8: Configure JWT Authentication
+
+The JWT package is installed through Composer.
+
+Publish its configuration:
+
+```bash
+php artisan vendor:publish --provider="PHPOpenSourceSaver\JWTAuth\Providers\LaravelServiceProvider"
+```
+
+Generate the JWT secret:
+
+```bash
+php artisan jwt:secret
+```
+
+Keep the generated secret private in your `.env` file.
+
+### Step 9: Start the Development Server
+
+```bash
+php artisan serve
+```
+
+Visit:
+
+http://127.0.0.1:8000
+
+## 5. RESTful API Documentation
+
+All API endpoints use the following base URL:
+
+```text
+http://127.0.0.1:8000/api/v1
+```
+
+### API Health Check
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/health` | Public |
+
+### Authentication Endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/auth/register` | Public |
+| POST | `/auth/login` | Public |
+| GET | `/auth/me` | JWT |
+| POST | `/auth/refresh` | JWT |
+| POST | `/auth/logout` | JWT |
+
+### Category Endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/categories` | Public |
+
+### Post Endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/posts` | Public |
+| GET | `/posts/{id}` | Public |
+| POST | `/posts` | JWT |
+| PUT | `/posts/{post}` | JWT |
+| PATCH | `/posts/{post}` | JWT |
+| DELETE | `/posts/{post}` | JWT |
+
+Post listing supports search, category filtering, and pagination.
+
+Examples:
+
+```text
+GET /posts?search=library
+GET /posts?category=academics
+GET /posts?per_page=5
+```
+
+### Comment Endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/posts/{post}/comments` | JWT |
+| DELETE | `/comments/{comment}` | JWT |
+
+### API Authentication
+
+Protected endpoints require a valid JWT access token.
+
+Include the following HTTP header:
+
+```text
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+Also include:
+
+```text
+Content-Type: application/json
+Accept: application/json
+```
+
+## 6. Postman API Collection
+
+The exported Postman collection is included in the project root:
+
+```text
+TAU-SEN305-Blog-API.postman_collection.json
+```
+
+Import this file into Postman to access the API requests.
+
+The collection contains:
+
+- Authentication requests.
+- Public endpoint requests.
+- Post management requests.
+- Comment management requests.
+
+Use a valid locally generated JWT token when testing protected endpoints.
+
+## 7. Testing
+
+The application has been manually tested using the browser and Postman.
+
+Tests performed include:
+
+- User registration and login.
+- User authentication and profile retrieval.
+- JWT token generation, refresh, and logout.
+- Invalidated token rejection.
+- Public category and post retrieval.
+- Post search and category filtering.
+- Post creation, updating, and deletion.
+- Comment creation and deletion.
+- Post and comment ownership protection.
+- Individual post retrieval.
+- Required-field validation.
+
+## 8. Project Structure
+
+```text
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── Web/
+│   │   └── Api/
+│   │       └── V1/
+│   └── Resources/
+│       └── Api/
+│           └── V1/
+├── Models/
+
+bootstrap/
+config/
+database/
+├── factories/
+├── migrations/
+└── seeders/
+
+resources/
+└── views/
+
+routes/
+├── web.php
+└── api.php
+
+tests/
+
+TAU-SEN305-Blog-API.postman_collection.json
+```
+
+## 9. Security Notes
+
+- Passwords are hashed before storage.
+- JWT authentication protects API management endpoints.
+- Users cannot modify or delete other users' posts.
+- Users cannot delete comments belonging to other users.
+- Environment secrets are excluded from version control.
+- Never commit `.env` files or expose JWT secrets and access tokens.
+
+For production deployment, set `APP_DEBUG=false` and use appropriate production credentials.
+
+## 10. Author and Assignment
+
+Developed as part of the:
+
+**TAU-SEN 305: Advanced Web Application Development – Holiday Practical Assignment.**
+
+Repository: [tau-sen305-holiday-2410mss065](https://github.com/olaoluwakolajo-dev/tau-sen305-holiday-2410mss065)

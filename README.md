@@ -1,19 +1,24 @@
 # TAU SEN 305 – Multi-User Blog Platform
 
-A full-stack university blog platform built with Laravel 13, MySQL, and JWT authentication. Developed for the TAU-SEN 305 Advanced Web Application Development Holiday Practical Assignment.
+A full-stack university blog platform built with Laravel 13, PHP 8.3, MySQL, and JWT authentication. Developed for the **TAU-SEN 305 Advanced Web Application Development Holiday Practical Assignment**.
 
-**GitHub Repository:**
-https://github.com/olaoluwakolajo-dev/tau-sen305-holiday-2410mss065
+**GitHub Repository:** https://github.com/olaoluwakolajo-dev/tau-sen305-holiday-2410mss065
 
 ## 1. Project Overview
 
-TAU Blog is a multi-user blogging platform that allows registered users to create, publish, edit, and delete articles, organise posts into categories, and participate in discussions through comments.
+TAU Blog is a multi-user blogging platform that allows registered users to create, publish, edit, and delete articles; organise posts into categories; and participate in discussions through comments.
 
-The application provides both a browser-based interface and a RESTful API secured with JSON Web Token (JWT) authentication.
+The application provides:
+
+- A responsive, browser-based blog interface built with Laravel Blade and Bootstrap 5.
+- A RESTful API secured with JSON Web Token (JWT) authentication for protected endpoints.
+- Public access to published articles and categories.
+- Ownership controls for managing posts and comments.
+- A premium dark university-themed interface for desktop and mobile screens.
 
 ## 2. Technologies Used
 
-- PHP 8.3
+- PHP 8.3+
 - Laravel 13
 - MySQL
 - Laravel Eloquent ORM
@@ -29,6 +34,7 @@ The application provides both a browser-based interface and a RESTful API secure
 ## 3. Main Features
 
 ### User Authentication
+
 - User registration and login.
 - Secure password hashing.
 - Session-based website authentication.
@@ -36,26 +42,39 @@ The application provides both a browser-based interface and a RESTful API secure
 - Token refresh and logout.
 
 ### Blog Management
+
 - Create, read, update, and delete blog posts.
 - Publish posts or save them as drafts.
 - Assign posts to categories.
 - Search and filter published articles.
 - Paginated article listings.
+- Restrict post updates and deletion to the post owner.
 
 ### Categories
+
 - Display available blog categories.
 - Organise articles by category.
 - Filter articles using category slugs.
 
 ### Comments
+
 - Authenticated users can comment on published articles.
 - Users can delete their own comments.
 - Users cannot delete comments belonging to other users.
 
+### User Interface
+
+- Premium dark-themed university blog design.
+- Responsive layouts for desktop and mobile devices.
+- Dedicated article-reading pages and comment sections.
+- Styled login, registration, category, create-post, and edit-post pages.
+
 ### Access Control
+
 - Users can modify and delete only their own posts.
-- Protected API endpoints require valid JWT tokens.
-- Public endpoints remain accessible without authentication.
+- Users can delete only their own comments.
+- Protected API endpoints require valid JWT access tokens.
+- Public API endpoints remain accessible without authentication.
 
 ## 4. Installation and Setup
 
@@ -65,7 +84,7 @@ The application provides both a browser-based interface and a RESTful API secure
 - Composer.
 - MySQL.
 - Laragon or another compatible local development environment.
-- Postman for API testing.
+- Postman (for API testing).
 
 ### Step 1: Clone the Repository
 
@@ -80,11 +99,25 @@ cd tau-sen305-holiday-2410mss065
 composer install
 ```
 
-### Step 3: Configure Environment
+### Step 3: Configure the Environment
 
-Copy `.env.example` to `.env` and configure your database connection.
+Copy `.env.example` to `.env`.
 
-```env
+On Windows Command Prompt:
+
+```bat
+copy .env.example .env
+```
+
+On macOS, Linux, or Git Bash:
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and configure your local application and database settings. For example:
+
+```dotenv
 APP_NAME="TAU Blog"
 APP_ENV=local
 APP_DEBUG=true
@@ -98,9 +131,9 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Use your own local MySQL credentials.
+Use the database username and password configured in your own local MySQL installation. Do not commit your `.env` file or put real credentials in this README.
 
-### Step 4: Generate Application Key
+### Step 4: Generate the Application Key
 
 ```bash
 php artisan key:generate
@@ -114,6 +147,8 @@ Create a MySQL database named:
 tau_sen305_blog
 ```
 
+The database name must match `DB_DATABASE` in your `.env` file.
+
 ### Step 6: Run Migrations
 
 ```bash
@@ -122,35 +157,25 @@ php artisan migrate
 
 ### Step 7: Seed Sample Campus Content
 
-Run the database seeder:
+Run the default database seeder:
 
 ```bash
 php artisan db:seed
 ```
 
-The campus demonstration content can also be seeded using:
+The default `DatabaseSeeder` runs the campus content seeder as part of the sample-data setup. This creates demonstration users, campus categories, published and draft articles, and comments.
 
-```bash
-php artisan db:seed --class=CampusContentSeeder
-```
+The seeding workflow has automated tests for sample-data creation, repeat execution, and preservation of unrelated records. Avoid running `php artisan migrate:fresh` against a database containing data you want to keep, because that command drops and recreates tables.
 
 ### Step 8: Configure JWT Authentication
 
-The JWT package is installed through Composer.
-
-Publish its configuration:
-
-```bash
-php artisan vendor:publish --provider="PHPOpenSourceSaver\JWTAuth\Providers\LaravelServiceProvider"
-```
-
-Generate the JWT secret:
+Generate the JWT secret and keep it private in your local `.env` file:
 
 ```bash
 php artisan jwt:secret
 ```
 
-Keep the generated secret private in your `.env` file.
+The project uses the `php-open-source-saver/jwt-auth` package. The JWT configuration file is included in the project under `config/jwt.php`.
 
 ### Step 9: Start the Development Server
 
@@ -158,7 +183,7 @@ Keep the generated secret private in your `.env` file.
 php artisan serve
 ```
 
-Visit:
+Open the website at:
 
 http://127.0.0.1:8000
 
@@ -205,12 +230,12 @@ http://127.0.0.1:8000/api/v1
 
 Post listing supports search, category filtering, and pagination.
 
-Examples:
+Examples using the API base URL:
 
 ```text
-GET /posts?search=library
-GET /posts?category=academics
-GET /posts?per_page=5
+GET /api/v1/posts?search=library
+GET /api/v1/posts?category=academics
+GET /api/v1/posts?per_page=5
 ```
 
 ### Comment Endpoints
@@ -222,17 +247,15 @@ GET /posts?per_page=5
 
 ### API Authentication
 
-Protected endpoints require a valid JWT access token.
+Protected endpoints require a valid JWT access token. Include the following HTTP header:
 
-Include the following HTTP header:
-
-```text
+```http
 Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-Also include:
+Also include these headers when sending JSON requests:
 
-```text
+```http
 Content-Type: application/json
 Accept: application/json
 ```
@@ -254,27 +277,47 @@ The collection contains:
 - Post management requests.
 - Comment management requests.
 
-Use a valid locally generated JWT token when testing protected endpoints.
+Use a valid JWT access token generated by your local application when testing protected endpoints. Do not share or commit live access tokens.
 
 ## 7. Testing
 
-The application has been manually tested using the browser and Postman.
+The application has been tested using automated Laravel tests, browser testing, and Postman.
 
-Tests performed include:
+### Running Automated Tests
 
-- User registration and login.
-- User authentication and profile retrieval.
-- JWT token generation, refresh, and logout.
-- Invalidated token rejection.
-- Public category and post retrieval.
+Run the complete test suite from the project root:
+
+```bash
+php artisan test
+```
+
+At the latest recorded full test run, the result was:
+
+- **27 tests passed.**
+- **88 assertions passed.**
+- **0 test failures.**
+
+These figures describe the recorded development test run; run the command above to verify the current checkout.
+
+### Automated Test Coverage
+
+- User registration and JWT authentication.
+- Login, logout, and token refresh.
+- Protected endpoint authorization.
+- Public API health and category endpoints.
+- Post creation, retrieval, updating, and deletion.
 - Post search and category filtering.
-- Post creation, updating, and deletion.
 - Comment creation and deletion.
 - Post and comment ownership protection.
-- Individual post retrieval.
 - Required-field validation.
+- Database seeding and duplicate prevention.
+- Preservation of unrelated database records during the tested seeding workflow.
+
+The browser and Postman were also used to verify website functionality and API responses.
 
 ## 8. Project Structure
+
+The main application folders are organised as follows:
 
 ```text
 app/
@@ -296,13 +339,20 @@ database/
 └── seeders/
 
 resources/
+├── css/
+├── js/
 └── views/
+    ├── auth/
+    ├── categories/
+    ├── layouts/
+    └── posts/
 
 routes/
 ├── web.php
 └── api.php
 
 tests/
+└── Feature/
 
 TAU-SEN305-Blog-API.postman_collection.json
 ```
@@ -313,10 +363,11 @@ TAU-SEN305-Blog-API.postman_collection.json
 - JWT authentication protects API management endpoints.
 - Users cannot modify or delete other users' posts.
 - Users cannot delete comments belonging to other users.
-- Environment secrets are excluded from version control.
-- Never commit `.env` files or expose JWT secrets and access tokens.
+- Keep `.env` files out of version control.
+- Never expose database passwords, JWT secrets, or access tokens.
+- Use appropriate credentials and disable debugging for production deployment.
 
-For production deployment, set `APP_DEBUG=false` and use appropriate production credentials.
+For production deployment, set `APP_DEBUG=false`, configure secure production credentials, and use HTTPS.
 
 ## 10. Author and Assignment
 
@@ -324,4 +375,4 @@ Developed as part of the:
 
 **TAU-SEN 305: Advanced Web Application Development – Holiday Practical Assignment.**
 
-Repository: [tau-sen305-holiday-2410mss065](https://github.com/olaoluwakolajo-dev/tau-sen305-holiday-2410mss065)
+**Repository:** [tau-sen305-holiday-2410mss065](https://github.com/olaoluwakolajo-dev/tau-sen305-holiday-2410mss065)

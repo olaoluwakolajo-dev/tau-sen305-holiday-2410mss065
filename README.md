@@ -122,6 +122,8 @@ php artisan migrate
 
 ### Step 7: Seed Sample Campus Content
 
+Run the database seeder:
+
 ```bash
 php artisan db:seed
 ```

@@ -9,19 +9,13 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 
 class CampusContentSeeder extends Seeder
 {
     public function run(): void
     {
-       $demoUsers = User::orderBy('id')->take(3)->get();
-
-if ($demoUsers->count() < 3) {
-    $this->command->error('Three sample users are required.');
-    return;
-}
-
-$demoProfiles = [
+       $demoProfiles = [
     [
         'name' => 'Aisha Bello',
         'email' => 'aisha.bello@example.test',
@@ -35,6 +29,24 @@ $demoProfiles = [
         'email' => 'tobi.adeyemi@example.test',
     ],
 ];
+
+// Find or create the demonstration student accounts.
+$demoUsers = collect($demoProfiles)->map(function (array $profile) {
+    $user = User::firstOrCreate(
+        ['email' => $profile['email']],
+        [
+            'name' => $profile['name'],
+            'password' => Hash::make(Str::random(40)),
+        ]
+    );
+
+    // Keep demonstration names consistent without resetting passwords.
+    if ($user->name !== $profile['name']) {
+        $user->update(['name' => $profile['name']]);
+    }
+
+    return $user->fresh();
+});
 
         $categoryData = [
             ['key' => 'campus-news', 'name' => 'Campus News'],
@@ -126,67 +138,67 @@ $demoProfiles = [
             [7, 'A practical session on avoiding plagiarism would make this workshop even more useful.'],
         ];
 
-       DB::transaction(function () use ($categoryData, $articles, $commentData, $demoUsers, $demoProfiles) {
-        // Give the sample users distinct campus identities.
-foreach ($demoUsers->values() as $index => $user) {
-    $user->update($demoProfiles[$index]);
-}
+      DB::transaction(function () use (
+    $categoryData,
+    $articles,
+    $commentData,
+    $demoUsers
+) {
+    // Find or create categories using their unique slugs.
+    $categories = [];
 
-            // Update the existing sample categories instead of deleting them.
-            $existingCategories = Category::orderBy('id')->take(5)->get();
-            $categories = [];
+    foreach ($categoryData as $data) {
+        $categories[$data['key']] = Category::updateOrCreate(
+            ['slug' => $data['key']],
+            ['name' => $data['name']]
+        );
+    }
 
-            foreach ($categoryData as $index => $data) {
-                $category = $existingCategories->get($index) ?? new Category();
+    // Find or create campus articles using their unique slugs.
+    $samplePosts = [];
 
-                $category->name = $data['name'];
-                $category->slug = $data['key'];
-                $category->save();
+    foreach ($articles as $index => $article) {
+        $slug = Str::slug($article['title']);
 
-                $categories[$data['key']] = $category;
-            }
+        $author = $demoUsers->values()->get(
+            $index % $demoUsers->count()
+        );
 
-            // Reuse the existing sample posts and keep their authors.
-            $existingPosts = Post::orderBy('id')->take(count($articles))->get();
-            $samplePostIds = [];
-
-            foreach ($articles as $index => $article) {
-                $post = $existingPosts->get($index) ?? new Post();
-
-                $post->user_id = $demoUsers->values()->get(
-    $index % $demoUsers->count()
-)->id;
-                $post->category_id = $categories[$article['category']]->id;
-                $post->title = $article['title'];
-                $post->slug = Str::slug($article['title']);
-                $post->body = $article['body'];
-
-                // Keep eight published posts and four drafts.
-                $post->status = $index < 8 ? 'published' : 'draft';
-                $post->published_at = $index < 8
+        $post = Post::updateOrCreate(
+            ['slug' => $slug],
+            [
+                'user_id' => $author->id,
+                'category_id' => $categories[$article['category']]->id,
+                'title' => $article['title'],
+                'body' => $article['body'],
+                'status' => $index < 8 ? 'published' : 'draft',
+                'published_at' => $index < 8
                     ? now()->subDays($index + 1)
-                    : null;
+                    : null,
+            ]
+        );
 
-                $post->save();
+        $samplePosts[$index] = $post;
+    }
 
-                $samplePostIds[] = $post->id;
-            }
+    // Create demonstration comments without deleting existing comments.
+    foreach ($commentData as $index => $comment) {
+        $post = $samplePosts[$comment[0]];
 
-            // Replace comments on the sample posts only.
-            Comment::whereIn('post_id', $samplePostIds)->delete();
+        $author = $demoUsers->values()->get(
+            $index % $demoUsers->count()
+        );
 
-            foreach ($commentData as $index => $comment) {
-                $author = $demoUsers->values()->get(
-    $index % $demoUsers->count()
+        Comment::firstOrCreate([
+            'post_id' => $post->id,
+            'user_id' => $author->id,
+            'body' => $comment[1],
+        ]);
+    }
+});
+
+$this->command->info(
+    'Campus sample content created successfully.'
 );
-                Comment::create([
-                    'post_id' => $samplePostIds[$comment[0]],
-                    'user_id' => $author->id,
-                    'body' => $comment[1],
-                ]);
-            }
-        });
-
-        $this->command->info('Campus sample content created successfully.');
     }
 }

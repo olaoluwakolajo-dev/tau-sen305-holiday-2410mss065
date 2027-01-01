@@ -276,18 +276,20 @@ The collection contains:
 - Post management requests.
 - Comment management requests.
 
+
 ### API Testing Screenshots
 
 Screenshots demonstrating successful API requests and responses are included in `docs/screenshots/`.
 
 | Screenshot | Description |
 |---|---|
-| [01-api-health.png](screenshots/01-api-health.png) | API Health Check |
-| [02-user-registration.png](screenshots/02-user-registration.png) | User Registration |
-| [03-user-login.png](screenshots/03-user-login.png) | User Login |
-| [04-get-all-posts.png](screenshots/04-get-all-posts.png) | Retrieve All Posts |
-| [05-post-management.png](screenshots/05-post-management.png) | Create Post |
-| [06-comment-management.png](screenshots/06-comment-management.png) | Create Comment |
+| [01-api-health.png](docs/screenshots/01-api-health.png) | API Health Check |
+| [02-user-registration.png](docs/screenshots/02-user-registration.png) | User Registration |
+| [03-user-login.png](docs/screenshots/03-user-login.png) | User Login |
+| [04-get-all-posts.png](docs/screenshots/04-get-all-posts.png) | Retrieve All Posts |
+| [05-post-management.png](docs/screenshots/05-post-management.png) | Create Post |
+| [06-comment-management.png](docs/screenshots/06-comment-management.png) | Create Comment |
+
 
 These screenshots demonstrate successful API operations using Postman.
 
